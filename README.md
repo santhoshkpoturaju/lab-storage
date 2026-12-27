@@ -16,3 +16,6 @@ These are capacity estimates, not verified usable space. Before provisioning,
 check partition tables and disk signatures (for example, with `parted` and
 `wipefs -n`), LVM allocation (`pvs` and `vgs`), and filesystem usage (`df -h`).
 Other OS disks and zram swap devices are excluded.
+
+See the [Longhorn storage preparation runbook](raw-storage-configurations/longhorn-storage.md)
+for the proposed 250 GiB allocation on each storage node.
