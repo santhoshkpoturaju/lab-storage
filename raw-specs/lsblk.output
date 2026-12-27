@@ -1,0 +1,59 @@
+root@utilserver01:/opt/utils# for i in `cat labNodes`;do ssh -q $i 'hostname -f; lsblk';done
+intelnuc01.home.arpa
+NAME                       MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+sda                          8:0    0 931.5G  0 disk
+├─data-extra01             252:1    0   300G  0 lvm  /DATA
+└─data-longhorn            252:2    0   250G  0 lvm
+zram0                      251:0    0     8G  0 disk [SWAP]
+nvme0n1                    259:0    0 238.5G  0 disk
+├─nvme0n1p1                259:1    0   600M  0 part /boot/efi
+├─nvme0n1p2                259:2    0     2G  0 part /boot
+└─nvme0n1p3                259:3    0 235.9G  0 part
+  └─fedora_intelnuc01-root 252:0    0    15G  0 lvm  /
+intelnuc02.home.arpa
+NAME            MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+sda               8:0    0 119.2G  0 disk
+├─sda1            8:1    0   600M  0 part /boot/efi
+├─sda2            8:2    0     2G  0 part /boot
+└─sda3            8:3    0 116.7G  0 part
+  └─fedora-root 252:0    0    15G  0 lvm  /
+zram0           251:0    0   7.2G  0 disk [SWAP]
+intelnuc03.home.arpa
+NAME            MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+sda               8:0    0 119.2G  0 disk
+├─sda1            8:1    0   600M  0 part /boot/efi
+├─sda2            8:2    0     2G  0 part /boot
+└─sda3            8:3    0 116.7G  0 part
+  └─fedora-root 252:0    0    30G  0 lvm  /
+zram0           251:0    0     8G  0 disk [SWAP]
+worker01.home.arpa
+NAME                     MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+zram0                    251:0    0     8G  0 disk [SWAP]
+nvme0n1                  259:0    0 931.5G  0 disk
+├─nvme0n1p1              259:1    0   100M  0 part
+├─nvme0n1p2              259:2    0   600M  0 part /boot/efi
+├─nvme0n1p3              259:3    0     1G  0 part /boot
+└─nvme0n1p4              259:4    0   120G  0 part
+  └─fedora_worker01-root 252:0    0   120G  0 lvm  /var/lib/kubelet/pods/afc3b3c7-262b-44f1-9b49-e601e6b6e650/volume-subpaths/sc-dashboard-provider/grafana/5
+                                                   /var/lib/kubelet/pods/afc3b3c7-262b-44f1-9b49-e601e6b6e650/volume-subpaths/config/grafana/1
+                                                   /
+utilserver01.home.arpa
+NAME                         MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+mmcblk0                      179:0    0 29.1G  0 disk
+├─mmcblk0p1                  179:1    0  260M  0 part /boot/efi
+├─mmcblk0p2                  179:2    0    2G  0 part /boot
+└─mmcblk0p3                  179:3    0 26.9G  0 part
+  └─fedora_utilserver01-root 252:0    0   15G  0 lvm  /
+mmcblk0boot0                 179:8    0    4M  1 disk
+mmcblk0boot1                 179:16   0    4M  1 disk
+zram0                        251:0    0  3.3G  0 disk [SWAP]
+gpuserver01.home.arpa
+NAME        MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+zram0       251:0    0    8G  0 disk [SWAP]
+nvme0n1     259:0    0  1.8T  0 disk
+├─nvme0n1p1 259:1    0  600M  0 part /boot/efi
+├─nvme0n1p2 259:2    0    1G  0 part /boot
+├─nvme0n1p3 259:3    0   20G  0 part /var/log
+├─nvme0n1p4 259:4    0   80G  0 part /
+└─nvme0n1p5 259:5    0   10G  0 part /opt
+root@utilserver01:/opt/utils#
