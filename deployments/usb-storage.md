@@ -1,0 +1,65 @@
+# USB disk, Immich and Nextcloud
+
+Immich (photos/videos) and Nextcloud (documents) run on K3s, pinned to the node
+holding the USB disk (`intelnuc01`). Phones use HTTPS through Traefik:
+`https://immich.app.home.nw` and `https://nextcloud.app.home.nw`. Both Applications
+are manually synced.
+
+```
+/mnt/usb/
+├── immich/       # library: originals, thumbs, DB dumps
+└── nextcloud/    # Nextcloud data directory
+```
+
+Databases and app config live on Longhorn; bulk files live on the USB disk
+through static local PVs. Each app owns its directory; do not point both at the
+same folder, and do not enable Nextcloud camera upload (Immich owns photos).
+
+## Prepare the disk (once, on the node)
+
+Verify the device with `lsblk` first; formatting destroys data.
+
+```sh
+sudo mkfs.ext4 -L usbdata /dev/<device>1
+sudo mkdir -p /mnt/usb
+echo 'LABEL=usbdata /mnt/usb ext4 defaults,nofail 0 2' | sudo tee -a /etc/fstab   # prefer UUID=<uuid> from blkid
+sudo mount -a
+sudo mkdir -p /mnt/usb/immich /mnt/usb/nextcloud
+sudo chown 1000:1000 /mnt/usb/immich     # match the Immich container UID
+sudo chown 33:33 /mnt/usb/nextcloud      # www-data in the Nextcloud image
+findmnt -T /mnt/usb
+```
+
+Local PVs do not check that the disk is mounted: if it is missing, the apps
+write to the root filesystem. Confirm `findmnt -T /mnt/usb` shows the USB
+device before syncing.
+
+## Create secrets (never commit values)
+
+```sh
+kubectl create ns immich; kubectl create ns nextcloud
+kubectl -n immich create secret generic immich-postgres --from-literal=password='<pw>'
+kubectl -n nextcloud create secret generic nextcloud-postgres --from-literal=username=nextcloud --from-literal=password='<pw>'
+kubectl -n nextcloud create secret generic nextcloud-admin --from-literal=nextcloud-username=admin --from-literal=nextcloud-password='<pw>'
+```
+
+## Rollout
+
+```sh
+kubectl apply -f deployments/argocd/e3-immich-app.yaml
+kubectl apply -f deployments/argocd/e3-nextcloud-app.yaml
+```
+
+Review and sync each Application in Argo CD. Add DNS A records for both
+hostnames pointing at the Traefik VIP, and make sure the Traefik certificate
+is trusted by phones (mobile apps reject untrusted certificates).
+
+## Notes
+
+- Verify the pinned chart versions and the Immich Postgres image tag against
+  upstream before first sync; `values.yaml` keys are written from the upstream
+  charts and should be checked with `helm template`.
+- Immich runs its first-time admin setup in the web UI; then install the mobile
+  app and set the server URL to the HTTPS hostname.
+- Back up: the USB disk alone is not a backup. Add a second disk with a restic or
+  rsync CronJob, and keep Immich's DB dumps (`immich/backups`).

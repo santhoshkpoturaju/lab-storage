@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nextcloud-data
+spec:
+  capacity:
+    storage: {{ .Values.usb.size }}
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: usb-local
+  local:
+    path: {{ .Values.usb.path }}
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values: [{{ .Values.usb.node }}]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nextcloud-data
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: usb-local
+  volumeName: nextcloud-data
+  resources:
+    requests:
+      storage: {{ .Values.usb.size }}

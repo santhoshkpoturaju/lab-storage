@@ -1,0 +1,10 @@
+apiVersion: v2
+name: nextcloud-bootstrap
+description: Wrapper Helm chart that installs the official Nextcloud chart plus its Postgres and USB-backed data volume
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+dependencies:
+  - name: nextcloud
+    version: "9.4.7"
+    repository: "https://nextcloud.github.io/helm"

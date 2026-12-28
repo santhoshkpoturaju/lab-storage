@@ -1,0 +1,61 @@
+# Values consumed by this wrapper's own templates.
+usb:
+  node: intelnuc01
+  path: /mnt/usb/immich
+  size: 700Gi
+
+postgres:
+  image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+  storageClass: longhorn
+  size: 10Gi
+  # Pre-created Secret with key "password"; never commit its value.
+  existingSecret: immich-postgres
+
+# Values for the official Immich chart (subchart "immich").
+immich:
+  immich:
+    persistence:
+      library:
+        existingClaim: immich-library
+    configuration:
+      trash:
+        enabled: true
+        days: 30
+      storageTemplate:
+        enabled: true
+        template: "{{y}}/{{y}}-{{MM}}-{{dd}}/{{filename}}"
+
+  controllers:
+    main:
+      containers:
+        main:
+          env:
+            DB_HOSTNAME: immich-postgres
+            DB_USERNAME: immich
+            DB_DATABASE_NAME: immich
+            DB_PASSWORD:
+              valueFrom:
+                secretKeyRef:
+                  name: immich-postgres
+                  key: password
+
+  valkey:
+    enabled: true
+
+  server:
+    ingress:
+      main:
+        enabled: true
+        className: traefik
+        annotations:
+          traefik.ingress.kubernetes.io/router.entrypoints: websecure
+          traefik.ingress.kubernetes.io/router.tls: "true"
+        hosts:
+          - host: immich.app.home.nw
+            paths:
+              - path: /
+                service:
+                  identifier: main
+
+  machine-learning:
+    enabled: true

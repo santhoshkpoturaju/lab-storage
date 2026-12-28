@@ -1,0 +1,64 @@
+# Values consumed by this wrapper's own templates.
+usb:
+  node: intelnuc01
+  path: /mnt/usb/nextcloud
+  size: 100Gi
+
+postgres:
+  image: postgres:16-alpine
+  storageClass: longhorn
+  size: 5Gi
+  # Pre-created Secret with keys "username" and "password"; never commit values.
+  existingSecret: nextcloud-postgres
+
+# Values for the official Nextcloud chart (subchart "nextcloud").
+nextcloud:
+  nextcloud:
+    host: nextcloud.app.home.nw
+    # Pre-created Secret with keys nextcloud-username / nextcloud-password.
+    existingSecret:
+      enabled: true
+      secretName: nextcloud-admin
+    trustedDomains:
+      - nextcloud.app.home.nw
+    extraEnv:
+      - name: OVERWRITEPROTOCOL
+        value: https
+    phpConfigs:
+      uploads.ini: |
+        upload_max_filesize = 4G
+        post_max_size = 4G
+        memory_limit = 1G
+        max_execution_time = 3600
+
+  internalDatabase:
+    enabled: false
+
+  externalDatabase:
+    enabled: true
+    type: postgresql
+    host: nextcloud-postgres
+    database: nextcloud
+    existingSecret:
+      enabled: true
+      secretName: nextcloud-postgres
+      usernameKey: username
+      passwordKey: password
+
+  persistence:
+    enabled: true
+    storageClass: longhorn
+    size: 5Gi
+    nextcloudData:
+      enabled: true
+      existingClaim: nextcloud-data
+
+  cronjob:
+    enabled: true
+
+  ingress:
+    enabled: true
+    className: traefik
+    annotations:
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      traefik.ingress.kubernetes.io/router.tls: "true"
