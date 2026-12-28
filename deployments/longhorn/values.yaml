@@ -1,0 +1,24 @@
+longhorn:
+  preUpgradeChecker:
+    jobEnabled: false
+
+  defaultSettings:
+    createDefaultDiskLabeledNodes: true
+    defaultDataPath: /mnt/longhorn
+    defaultReplicaCount: 3
+    replicaSoftAntiAffinity: false
+
+  persistence:
+    defaultClass: false
+    defaultClassReplicaCount: 3
+
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    host: longhorn.app.home.nw
+    tls: false
+    path: /
+    pathType: Prefix
+    annotations:
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      traefik.ingress.kubernetes.io/router.tls: "true"
