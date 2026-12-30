@@ -1,4 +1,30 @@
-# Lab storage
+# 🧰 Lab Storage
+
+**A developer's home-lab blueprint for Kubernetes storage, GitOps, and
+self-hosted media.**
+
+[![K3s](https://img.shields.io/badge/K3s-Kubernetes-326CE5?logo=k3s&logoColor=white)](#architecture-and-trade-offs)
+[![Helm](https://img.shields.io/badge/Helm-Wrapper%20Charts-0F1689?logo=helm&logoColor=white)](deployments/)
+[![Argo CD](https://img.shields.io/badge/Argo%20CD-Manual%20GitOps-EF7B4D?logo=argo&logoColor=white)](deployments/argocd/)
+[![Longhorn](https://img.shields.io/badge/Longhorn-Storage-00A98F)](deployments/longhorn/)
+[![Immich](https://img.shields.io/badge/Immich-Media%20Backup-4250AF?logo=immich&logoColor=white)](deployments/immich/README.md)
+
+[![GitHub stars](https://img.shields.io/github/stars/santhoshkpoturaju/lab-storage?style=social)](https://github.com/santhoshkpoturaju/lab-storage)
+[![GitHub forks](https://img.shields.io/github/forks/santhoshkpoturaju/lab-storage?style=social)](https://github.com/santhoshkpoturaju/lab-storage/fork)
+[![GitHub followers](https://img.shields.io/github/followers/santhoshkpoturaju?style=social)](https://github.com/santhoshkpoturaju)
+
+> **Build your own lab:** Explore the diagrams, manifests, and runbooks as
+> examples for your setup. Verify your hardware, paths, and configuration
+> before deploying; this repository is not a turnkey installation.
+
+⭐ Find this useful? Star or fork the repo, follow the author, or
+[share an idea or issue](https://github.com/santhoshkpoturaju/lab-storage/issues).
+
+🗺️ [Architecture](#architecture-and-trade-offs) ·
+📸 [Immich guide](deployments/immich/README.md) ·
+💾 [Storage inventory](#storage-inventory) ·
+🚀 [Deployments](#deployments-argo-cd) ·
+📋 [Project status](#project-status)
 
 This repository documents a home lab's storage inventory and K3s deployment
 configuration. It brings together GitOps with Argo CD, replicated Longhorn
