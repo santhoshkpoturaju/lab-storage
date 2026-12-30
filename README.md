@@ -5,7 +5,7 @@ configuration. It brings together GitOps with Argo CD, replicated Longhorn
 storage, and a USB-backed Immich library for phone media backups. SMB shares
 provide access to general files from phones and laptops.
 
-![Lab raw storage diagram](pics/raw-storage-specs.png)
+![Lab raw storage diagram](pics/raw-storage-specs.svg)
 
 The diagram shows the overall design, including planned components. Its USB
 connection points to `worker01`, while the checked-in Immich and Nextcloud
@@ -19,7 +19,7 @@ self-hosted Immich server, reducing reliance on paid cloud media storage.
 This trades subscription costs for hardware, electricity, administration,
 and responsibility for independent backups; savings depend on usage.
 
-![Immich architecture: phone and users connect through Traefik to Immich, with USB media storage and Longhorn-backed PostgreSQL](pics/local-media-backup-via-immich.png)
+![Immich architecture: phone and users connect through Traefik to Immich, with USB media storage and Longhorn-backed PostgreSQL](pics/local-media-backup-via-immich.svg)
 
 The design routes phones through Traefik to Immich, stores media on a
 USB-backed persistent volume, and places PostgreSQL data on Longhorn.
