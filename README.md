@@ -12,6 +12,21 @@ connection points to `worker01`, while the checked-in Immich and Nextcloud
 volume settings use `intelnuc01`. Verify the live USB host and mount before
 following either; the diagram's hostnames and URLs are illustrative.
 
+## Local media backup with Immich
+
+The goal is to automatically back up phone photos and videos to a
+self-hosted Immich server, reducing reliance on paid cloud media storage.
+This trades subscription costs for hardware, electricity, administration,
+and responsibility for independent backups; savings depend on usage.
+
+![Immich architecture: phone and users connect through Traefik to Immich, with USB media storage and Longhorn-backed PostgreSQL](pics/local-media-backup-via-immich.png)
+
+The design routes phones through Traefik to Immich, stores media on a
+USB-backed persistent volume, and places PostgreSQL data on Longhorn.
+The [Immich deployment guide](deployments/immich/README.md) explains the
+components, configuration, limitations, and verification steps. The
+architecture is illustrative, not proof of a working backup or restore.
+
 ## Project status
 
 Status distinguishes reported operation from configuration checked into this
@@ -19,7 +34,7 @@ repository; it is not a live health check.
 
 | Component | Status and evidence | Details |
 | --- | --- | --- |
-| USB HDD and Immich | **Reported provisioned:** 1 TB nominal USB disk and Immich for phone photo/video backups. Live mount, synchronization, and recovery have not been independently verified here. | [USB runbook](deployments/usb-storage.md), [Immich chart](deployments/immich/) |
+| USB HDD and Immich | **Reported provisioned:** 1 TB nominal USB disk and Immich for phone photo/video backups. Live mount, synchronization, and recovery have not been independently verified here. | [Immich guide](deployments/immich/README.md), [USB runbook](deployments/usb-storage.md) |
 | SMB | **Reported provisioned:** USB-backed general-file shares. Server, paths, permissions, and client tests still need verification. | [SMB guide](deployments/raw-export/) |
 | Longhorn | **Configured:** wrapper chart and Argo CD Application are checked in; actual rollout and replica health are not established by these files. | [Longhorn chart](deployments/longhorn/), [storage preparation](raw-storage-configurations/longhorn-storage.md) |
 | Nextcloud | **Configured:** chart and USB-backed data PV are checked in; live deployment is not established by these files. | [Nextcloud chart](deployments/nextcloud/), [USB runbook](deployments/usb-storage.md) |
@@ -93,7 +108,7 @@ The [deployments/](deployments) directory holds the GitOps definitions used to i
 | [deployments/argocd/e3-longhorn-app.yaml](deployments/argocd/e3-longhorn-app.yaml) | Argo CD `Application` named `longhorn` (namespace `argocd`, project `default`). Registering it is the hook that tells Argo CD to deploy Longhorn. |
 | [deployments/longhorn/](deployments/longhorn) | Wrapper Helm chart (`Chart.yaml`, `values.yaml`) that pulls in the official Longhorn chart `1.13.1` and holds this lab's settings. See its [README](deployments/longhorn/README.md) for prerequisites and rollout. |
 | [deployments/argocd/e3-immich-app.yaml](deployments/argocd/e3-immich-app.yaml) | Argo CD `Application` `immich` (namespace `immich`). |
-| [deployments/immich/](deployments/immich) | Wrapper chart for the official Immich chart `0.12.0` (photos and videos), plus its own Postgres and a USB-backed library volume. |
+| [deployments/immich/](deployments/immich) | [Immich architecture and deployment guide](deployments/immich/README.md), wrapper chart `0.12.0`, Postgres, and a USB-backed library volume. |
 | [deployments/argocd/e3-nextcloud-app.yaml](deployments/argocd/e3-nextcloud-app.yaml) | Argo CD `Application` `nextcloud` (namespace `nextcloud`). |
 | [deployments/nextcloud/](deployments/nextcloud) | Wrapper chart for the official Nextcloud chart `9.4.7` (documents and general files), plus its own Postgres and a USB-backed data volume. |
 | [deployments/usb-storage.md](deployments/usb-storage.md) | Runbook: USB disk preparation, secrets to create, and rollout for Immich and Nextcloud. |

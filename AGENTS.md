@@ -15,6 +15,12 @@ for the architecture, status, and links to component details.
 - The diagram places the USB connection at `worker01`, while the Immich and
   Nextcloud PV values specify `intelnuc01`. Do not assume which reflects the
   live environment; flag and verify the discrepancy.
+- The [Immich architecture diagram](pics/local-media-backup-via-immich.png)
+  also shows `worker01` and `/mnt/usb-storage`; the checked-in Immich values
+  use `intelnuc01` and `/mnt/usb/immich`. Consult the
+  [Immich guide](deployments/immich/README.md) and verify the live host and
+  mount before proposing changes. The diagram does not establish actual pod
+  placement or a verified backup.
 - Argo CD Applications reference the separate `argocd-envs` repository and
   use manual sync. Changes here do not automatically update that source.
 
@@ -33,6 +39,8 @@ for the architecture, status, and links to component details.
   Immich originals share should be read-only.
 - Replication and a single USB disk are not substitutes for independent
   backups and tested restores.
+- Describe self-hosting as a potential way to reduce cloud costs, not a
+  guaranteed saving or replacement for an independent backup.
 
 ## Changes and validation
 
