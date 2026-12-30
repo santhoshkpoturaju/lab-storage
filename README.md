@@ -1,4 +1,9 @@
-# Lab storage inventory
+# Lab storage
+
+This repository documents a home lab's storage inventory and K3s deployment
+configuration. It brings together GitOps with Argo CD, replicated Longhorn
+storage, and a USB-backed Immich library for phone media backups. SMB shares
+provide access to general files from phones and laptops.
 
 ![Lab raw storage diagram](pics/raw-storage-specs.png)
 
@@ -7,8 +12,60 @@ connection points to `worker01`, while the checked-in Immich and Nextcloud
 volume settings use `intelnuc01`. Verify the live USB host and mount before
 following either; the diagram's hostnames and URLs are illustrative.
 
-The node disk inventory is based on the captured [lsblk output](raw-specs/lsblk.output);
-the USB HDD is separately reported and is not identified in that snapshot.
+## Project status
+
+Status distinguishes reported operation from configuration checked into this
+repository; it is not a live health check.
+
+| Component | Status and evidence | Details |
+| --- | --- | --- |
+| USB HDD and Immich | **Reported provisioned:** 1 TB nominal USB disk and Immich for phone photo/video backups. Live mount, synchronization, and recovery have not been independently verified here. | [USB runbook](deployments/usb-storage.md), [Immich chart](deployments/immich/) |
+| SMB | **Reported provisioned:** USB-backed general-file shares. Server, paths, permissions, and client tests still need verification. | [SMB guide](deployments/raw-export/) |
+| Longhorn | **Configured:** wrapper chart and Argo CD Application are checked in; actual rollout and replica health are not established by these files. | [Longhorn chart](deployments/longhorn/), [storage preparation](raw-storage-configurations/longhorn-storage.md) |
+| Nextcloud | **Configured:** chart and USB-backed data PV are checked in; live deployment is not established by these files. | [Nextcloud chart](deployments/nextcloud/), [USB runbook](deployments/usb-storage.md) |
+| Independent backups | **Planned:** a separate-disk backup job and restore verification are still needed. | [USB runbook](deployments/usb-storage.md) |
+
+## Architecture and trade-offs
+
+- **Local USB PVs:** Immich and Nextcloud are configured with separate
+  directories and static local PVs. This gives applications direct disk
+  access, but ties them to the node holding the disk and does not ensure the
+  disk is mounted. See the [Immich PV](deployments/immich/templates/usb-library.yaml)
+  and [Nextcloud PV](deployments/nextcloud/templates/usb-data.yaml).
+- **Longhorn for application state:** the configured Postgres claims and
+  Nextcloud application storage use Longhorn, with three replicas configured
+  across nodes. Replication consumes capacity and is not an independent
+  backup. See the [Longhorn chart](deployments/longhorn/) and
+  [USB runbook](deployments/usb-storage.md).
+- **Manual GitOps:** the Argo CD Applications reference a separate environment
+  repository and do not enable automated sync. Changes can be reviewed before
+  rollout, but require an explicit sync. See the
+  [Application definitions](deployments/argocd/).
+- **Separate file access:** use Immich for managed media and separate SMB shares
+  for general files. An optional originals share should be read-only to avoid
+  changes outside Immich's management. See the [SMB guide](deployments/raw-export/).
+
+## Verification and evidence
+
+- The [captured disk inventory](raw-specs/lsblk.output) is a historical
+  `lsblk` snapshot with anonymized hostnames, not a current capacity check.
+- The checked-in PV templates specify local paths and node affinity; the
+  [values](deployments/immich/values.yaml) identify `intelnuc01`. The diagram
+  differs, so confirm the live host and mount before any storage changes.
+- On 2026-12-29, a repository review checked the placeholder hostnames in the
+  Immich, Nextcloud, and Longhorn values. Helm was not available, so chart
+  rendering was not performed. This does not verify a deployment.
+- Live PV health, SMB client access, automatic phone uploads, and backup
+  restores have not been verified from this repository. Use the
+  [USB runbook](deployments/usb-storage.md), [Longhorn guide](deployments/longhorn/README.md),
+  and [SMB client tests](deployments/raw-export/README.md#test-from-clients)
+  to collect evidence before updating these statuses.
+
+## Storage inventory
+
+The node disk inventory is based on the captured [lsblk output](raw-specs/lsblk.output),
+whose hostnames have been anonymized; the USB HDD is separately reported and is
+not identified in that snapshot.
 Sizes are approximate; `lsblk` reports binary units (GiB and TiB).
 
 | Host | Device | Disk capacity | Existing allocations shown | Potential capacity for storage |
@@ -47,7 +104,7 @@ How the pieces connect:
 - The Application pulls its manifests from `https://github.com/santhoshkpoturaju/argocd-envs.git`, branch `main`, path `environments/prod/longhorn`. That is a separate repository, so the chart in this repo has to be present at that path (copied or synced) for Argo CD to see it.
 - It deploys to the local cluster (`https://kubernetes.default.svc`) into the `longhorn-system` namespace, which is created automatically (`CreateNamespace=true`).
 - Sync is **manual**. There is no automated sync, self-heal or pruning, so review the diff in Argo CD and sync it yourself.
-- Key `values.yaml` settings: replica data at `/mnt/longhorn` on nodes labeled `node.longhorn.io/create-default-disk=true`, 3 replicas with no shared-node placement, a non-default `longhorn` StorageClass, and the UI at `longhorn.app.home.nw` through Traefik. The UI has no authentication, so restrict network access to it.
+- Key `values.yaml` settings: replica data at `/mnt/longhorn` on nodes labeled `node.longhorn.io/create-default-disk=true`, 3 replicas with no shared-node placement, a non-default `longhorn` StorageClass, and the UI at `longhorn.local.dns` through Traefik. The UI has no authentication, so restrict network access to it.
 
 Register the Application (after completing the prerequisites in the Longhorn README):
 
@@ -66,15 +123,20 @@ necessarily automatic.
 
 | Service | Storage and access | Details |
 | --- | --- | --- |
-| Immich | Configured local PV: `/mnt/usb/immich`; phones connect through `https://immich.app.home.nw` | [Immich deployment](deployments/immich/); [USB runbook](deployments/usb-storage.md) |
+| Immich | Configured local PV: `/mnt/usb/immich`; phones connect through `https://immich.local.dns` | [Immich deployment](deployments/immich/); [USB runbook](deployments/usb-storage.md) |
 | SMB | USB-backed shares for general files; actual share names, paths, and host to verify | [SMB guide](deployments/raw-export/) |
-| Nextcloud | Configured local PV: `/mnt/usb/nextcloud`; `https://nextcloud.app.home.nw` | [Nextcloud deployment](deployments/nextcloud/); [USB runbook](deployments/usb-storage.md) |
+| Nextcloud | Configured local PV: `/mnt/usb/nextcloud`; `https://nextcloud.local.dns` | [Nextcloud deployment](deployments/nextcloud/); [USB runbook](deployments/usb-storage.md) |
 
 The intended path is phone -> Immich -> local PV -> Immich directory on the
 USB disk; SMB clients connect to separate USB-backed shares. The Immich and
 Nextcloud PVs are configured on `intelnuc01`; confirm the actual host given the
 diagram discrepancy. HTTPS goes through Traefik; SMB connects directly to
 the SMB server.
+
+Hostnames ending in `.local.dns` are placeholders, including in the checked-in
+Helm values. Substitute your actual hostnames before deploying, and configure
+matching DNS records and trusted TLS certificates. Changing an existing
+deployment's hostname also requires updating client URLs.
 
 - Bulk files sit on the USB disk through static local PVs, so the pods are pinned to the node with the disk. The databases (Postgres) and Nextcloud app config sit on Longhorn.
 - Originals are stored as plain files, so the disk can be read on another computer. Immich's albums, faces and search live in its database, so keep the DB dumps (`immich/backups`).

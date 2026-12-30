@@ -15,7 +15,7 @@ longhorn:
   ingress:
     enabled: true
     ingressClassName: traefik
-    host: longhorn.example.com
+    host: longhorn.local.dns
     tls: false
     path: /
     pathType: Prefix

@@ -14,7 +14,9 @@ with node-level soft anti-affinity disabled, so replicas cannot share a node.
 With exactly three storage nodes, there is no spare node on which to rebuild a
 third replica during a node outage.
 
-The UI is configured at `https://longhorn.example.com/` through Traefik.
+The UI is configured at `https://longhorn.local.dns/` through Traefik. This is
+a placeholder: substitute your actual hostname in the Helm values, DNS, TLS
+certificate, and client URLs before deploying or changing an existing route.
 **It has no authentication**: anyone who can reach it can manage Longhorn
 storage. TLS encrypts traffic but does not restrict access. Limit access to
 trusted administrators using network controls, and do not expose this route to
@@ -52,11 +54,11 @@ the internet. The route itself does not enforce that restriction.
    and restrict access to the route at the network layer. Resolve the
    [MetalLB and ServiceLB ownership transition](../metallb/README.md) before
    relying on the shared ingress VIP. Create a DNS A record for
-   `longhorn.example.com` pointing to the verified VIP.
+   your actual hostname pointing to the verified VIP.
 5. The Traefik TLS annotation enables HTTPS without an ingress-specific
    Secret. Traefik selects a matching certificate by SNI or falls back to its
    default certificate. Confirm the selected certificate is trusted by clients
-   and valid for `longhorn.example.com`; a generated default certificate may
+   and valid for that hostname; a generated default certificate may
    not be trusted or cover that hostname. Configure an appropriate certificate
    in Traefik if needed. No `longhorn-tls` Secret is required.
 
@@ -92,8 +94,8 @@ the internet. The route itself does not enforce that restriction.
 
    ```sh
    curl --cacert /path/to/ca.crt \
-     --resolve 'longhorn.example.com:443:<ingress-vip>' \
-     -I https://longhorn.example.com/
+     --resolve '<hostname>:443:<ingress-vip>' \
+     -I https://<hostname>/
    ```
 
    Omit `--cacert` if the issuing CA is already trusted by the host.

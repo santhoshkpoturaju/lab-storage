@@ -14,13 +14,13 @@ postgres:
 # Values for the official Nextcloud chart (subchart "nextcloud").
 nextcloud:
   nextcloud:
-    host: nextcloud.app.home.nw
+    host: nextcloud.local.dns
     # Pre-created Secret with keys nextcloud-username / nextcloud-password.
     existingSecret:
       enabled: true
       secretName: nextcloud-admin
     trustedDomains:
-      - nextcloud.app.home.nw
+      - nextcloud.local.dns
     extraEnv:
       - name: OVERWRITEPROTOCOL
         value: https

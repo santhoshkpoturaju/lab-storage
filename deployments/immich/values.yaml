@@ -51,7 +51,7 @@ immich:
           traefik.ingress.kubernetes.io/router.entrypoints: websecure
           traefik.ingress.kubernetes.io/router.tls: "true"
         hosts:
-          - host: immich.app.home.nw
+          - host: immich.local.dns
             paths:
               - path: /
                 service:

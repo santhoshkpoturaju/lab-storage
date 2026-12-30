@@ -1,0 +1,46 @@
+# Repository guidance
+
+This repository documents a home-lab storage inventory, Helm wrapper charts,
+Argo CD Applications, and operational runbooks. Start with [README.md](README.md)
+for the architecture, status, and links to component details.
+
+## Source of truth and status
+
+- Treat checked-in manifests as configuration, not proof of a live deployment.
+  Distinguish reported operation, verified results, and planned work. Do not
+  invent health checks, performance results, or backup verification.
+- [raw-specs/lsblk.output](raw-specs/lsblk.output) is a historical snapshot
+  with anonymized hostnames; verify live disk identity, capacity, and usage
+  before recommending changes.
+- The diagram places the USB connection at `worker01`, while the Immich and
+  Nextcloud PV values specify `intelnuc01`. Do not assume which reflects the
+  live environment; flag and verify the discrepancy.
+- Argo CD Applications reference the separate `argocd-envs` repository and
+  use manual sync. Changes here do not automatically update that source.
+
+## Safety and privacy
+
+- Use illustrative `.local.dns` hostnames, never actual local DNS names.
+  Helm hostnames are placeholders and must be replaced along with matching DNS,
+  certificates, and client URLs for deployment.
+- Never commit credentials or secret values. Preserve references to
+  pre-created Kubernetes Secrets.
+- Do not format disks, modify partitions, or change live infrastructure as
+  part of a repository review. Storage runbooks must make destructive steps
+  explicit and require verification of the device and existing data.
+- Keep Immich and Nextcloud data directories separate. General SMB shares
+  should not provide write access to application-owned data; an optional
+  Immich originals share should be read-only.
+- Replication and a single USB disk are not substitutes for independent
+  backups and tested restores.
+
+## Changes and validation
+
+- Update the relevant inventory, status, and component links when behavior or
+  configuration changes. Record the source and date of actual verification,
+  and say what was not tested.
+- For chart changes, inspect the wrapper chart and dependency versions, then
+  run `helm lint` and `helm template` for the affected chart when Helm and
+  its dependencies are available. Rendering alone does not verify a cluster.
+- For documentation, check affected relative links and command examples.
+  Never run destructive runbook commands as a documentation test.

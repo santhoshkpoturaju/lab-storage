@@ -6,8 +6,10 @@ phones and laptops. The checked-in K3s configuration pins Immich and Nextcloud
 to `intelnuc01`, but the inventory diagram shows the USB connection at
 `worker01`. Verify the live host and mount before using this runbook.
 Phones use HTTPS through Traefik:
-`https://immich.app.home.nw` and `https://nextcloud.app.home.nw`. Both Applications
-are manually synced.
+`https://immich.local.dns` and `https://nextcloud.local.dns`. These and the
+hostnames in the Helm values are placeholders: substitute the actual hostnames
+before deployment, and configure matching DNS and TLS. Update client URLs when
+changing an existing deployment. Both Applications are manually synced.
 
 ```
 /mnt/usb/
