@@ -12,15 +12,17 @@ for the architecture, status, and links to component details.
 - [raw-specs/lsblk.output](raw-specs/lsblk.output) is a historical snapshot
   with anonymized hostnames; verify live disk identity, capacity, and usage
   before recommending changes.
-- The diagram places the USB connection at `worker01`, while the Immich and
-  Nextcloud PV values specify `intelnuc01`. Do not assume which reflects the
-  live environment; flag and verify the discrepancy.
+- The owner reported on 2026-12-29 that the USB disk is mounted on `worker01`
+  and the Immich library is at `/usb-storage/immich-library`. Immich and
+  Nextcloud PV values still specify `intelnuc01`, and the Immich path differs.
+  Flag these discrepancies; verify the Kubernetes node label and mount paths
+  before syncing or changing persistent volumes.
 - The [Immich architecture diagram](pics/local-media-backup-via-immich.png)
   also shows `worker01` and `/mnt/usb-storage`; the checked-in Immich values
   use `intelnuc01` and `/mnt/usb/immich`. Consult the
-  [Immich guide](deployments/immich/README.md) and verify the live host and
-  mount before proposing changes. The diagram does not establish actual pod
-  placement or a verified backup.
+  [Immich guide](deployments/immich/README.md) and verify the mount before
+  proposing changes. The diagram does not establish actual pod placement or a
+  verified backup.
 - Argo CD Applications reference the separate `argocd-envs` repository and
   use manual sync. Changes here do not automatically update that source.
 

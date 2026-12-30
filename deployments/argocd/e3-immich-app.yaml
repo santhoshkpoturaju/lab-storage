@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: "https://github.com/santhoshkpoturaju/argocd-envs.git"
+    repoURL: "https://github.com/santhoshkpoturaju/argocd-envs.git" # this can be hook it backup this local repo example manifests
     targetRevision: main
     path: environments/prod/immich
   destination:

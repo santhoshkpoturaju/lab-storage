@@ -12,16 +12,18 @@ the only remaining copy.
 
 ## Before configuring a share
 
-- Confirm which host runs SMB and holds the USB disk. The checked-in PVs use
-  `intelnuc01`, but the inventory diagram points to `worker01`. A host-level
-  Samba service is one option; it is separate from K3s and Traefik.
-- Confirm that `/mnt/usb` is the USB mount, not a directory on the node's root
-  filesystem: `findmnt -M /mnt/usb`. Stop if it does not show the expected disk.
-- Inspect `/mnt/usb/immich` and identify the actual originals directory.
+- The USB disk is reported mounted on `worker01`; confirm which host runs SMB,
+  the disk mount, and share paths. The checked-in PVs still use `intelnuc01`.
+  A host-level Samba service is one option; it is separate from K3s and Traefik.
+- Confirm the actual USB mount, not a directory on the node's root filesystem:
+  use `findmnt -M <mount-point>` with the verified mount point. Stop if it
+  does not show the expected disk.
+- Inspect the reported Immich library at `/usb-storage/immich-library` and
+  identify the actual originals directory.
   Immich's storage layout can vary: `library` may hold storage-template-managed
   originals, while other originals or external libraries can be elsewhere.
   Confirm with known photos before choosing a path.
-- Share only the intended originals directory, not all of `/mnt/usb/immich`:
+- Share only the intended originals directory, not the entire Immich library:
   the latter can also contain thumbnails and database backups. A filesystem
   share exposes all users' files under its path, regardless of Immich accounts.
 - For the originals share, use a dedicated authenticated SMB account and
@@ -58,17 +60,18 @@ mounted before the share is used, including after a reboot.
 
 If an originals share has been configured, connect each device to the trusted
 network and test it below. Substitute the actual SMB host and share name;
-`intelnuc01` and `immich-originals` are examples. Use the node's LAN IP address
+`worker01.local.dns` and `immich-originals` are examples, not verified SMB
+settings. Use the server's LAN IP address
 if its hostname does not resolve.
 
-1. **Windows:** In File Explorer, open `\\intelnuc01\immich-originals`.
+1. **Windows:** In File Explorer, open `\\worker01.local.dns\immich-originals`.
    Sign in with the SMB account, browse to a known original, and open or copy
    it to the PC.
 2. **iPhone or iPad:** In Files, choose **Browse > More (...) > Connect to
-   Server**, enter `smb://intelnuc01`, and sign in as a registered user.
+   Server**, enter `smb://worker01.local.dns`, and sign in as a registered user.
    Open `immich-originals` and view or copy a known original.
 3. **Android:** Use a file manager that supports SMB. Add an SMB connection
-   to `intelnuc01`, sign in, and open or copy a known original. The exact menu
+   to `worker01.local.dns`, sign in, and open or copy a known original. The exact menu
    depends on the app.
 4. On each client, try creating a uniquely named disposable test file in the
    share. The server should deny it. If creation succeeds, remove only that

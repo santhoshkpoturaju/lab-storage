@@ -2,9 +2,10 @@
 
 The attached USB HDD has 1 TB nominal capacity. Immich is used for automatic
 phone photo and video backups; SMB shares provide general file storage for
-phones and laptops. The checked-in K3s configuration pins Immich and Nextcloud
-to `intelnuc01`, but the inventory diagram shows the USB connection at
-`worker01`. Verify the live host and mount before using this runbook.
+phones and laptops. The owner reported on 2026-12-29 that the disk is mounted
+on `worker01`. The checked-in K3s configuration still targets `intelnuc01`;
+reconcile the Kubernetes node label and mount paths before syncing. Existing
+PVs and their data need a reviewed migration plan, not just a values change.
 Phones use HTTPS through Traefik:
 `https://immich.local.dns` and `https://nextcloud.local.dns`. These and the
 hostnames in the Helm values are placeholders: substitute the actual hostnames
@@ -17,8 +18,11 @@ changing an existing deployment. Both Applications are manually synced.
 └── nextcloud/    # Nextcloud data directory
 ```
 
-Databases and app config live on Longhorn; bulk files live on the USB disk
-through static local PVs. Each app owns its directory; do not point both at the
+These are configured paths, not a confirmed live mount layout. The owner
+reported the Immich library at `/usb-storage/immich-library`; the diagram
+shows `/mnt/usb-storage`. Verify the actual mount and directories.
+Databases and app config are configured for Longhorn; bulk files use static
+local PVs. Each app owns its directory; do not point both at the
 same folder, and do not enable Nextcloud camera upload (Immich owns photos).
 Keep general SMB shares separate from these app-owned directories. See the
 [SMB guide](raw-export/README.md) for access and client tests.

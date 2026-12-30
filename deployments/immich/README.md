@@ -28,11 +28,13 @@ need verification.
 4. Argo CD references a separate environment repository and requires manual
    sync. The checked-in chart itself does not deploy the application.
 
-The diagram labels the USB host `worker01.local.dns` and the storage path
-`/mnt/usb-storage`. The [chart values](values.yaml) instead specify
-`intelnuc01` and `/mnt/usb/immich`. Verify the live USB host, mount point,
-and actual library path before making changes; do not assume either source is
-current. Hostnames ending in `.local.dns` are illustrative placeholders.
+The owner reported on 2026-12-29 that the USB disk is mounted on `worker01`
+and the Immich library is at `/usb-storage/immich-library`. The diagram shows
+`/mnt/usb-storage`, while the [chart values](values.yaml) still specify
+`intelnuc01` and `/mnt/usb/immich`. The Kubernetes node label, mount point,
+and library path have not been independently verified. Reconcile them before
+syncing or changing PVs. Hostnames ending in `.local.dns` are illustrative
+placeholders.
 
 ## Checked-in configuration
 
@@ -62,6 +64,8 @@ mounted at the expected mount point with `findmnt -M <mount-point>`. Confirm
 the device, library directory, available space, and PV node affinity. A local
 PV does not detect a missing USB mount: applications could write to the node's
 root filesystem instead. Do not format or repartition a disk containing data.
+Existing PVs and data require a reviewed migration plan; do not assume a
+Helm values change safely moves them.
 
 After confirming the intended deployment and permissions:
 
