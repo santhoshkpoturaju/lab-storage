@@ -60,6 +60,8 @@ Phones connect over HTTPS through Traefik, on the home network only (no remote a
 - Originals are stored as plain files, so the disk can be read on another computer. Immich's albums, faces and search live in its database, so keep the DB dumps (`immich/backups`).
 - Credentials are pre-created Kubernetes Secrets referenced by name. No secret values are committed.
 - The USB disk is **not a backup**. A second-disk backup job is still to do.
+- For planned read-only access to Immich originals from file managers, see the
+  [SMB raw export guide](raw-export/README.md).
 
 Rollout order, details in the [USB storage runbook](deployments/usb-storage.md):
 
