@@ -1,7 +1,11 @@
 # USB disk, Immich and Nextcloud
 
-Immich (photos/videos) and Nextcloud (documents) run on K3s, pinned to the node
-holding the USB disk (`intelnuc01`). Phones use HTTPS through Traefik:
+The attached USB HDD has 1 TB nominal capacity. Immich is used for automatic
+phone photo and video backups; SMB shares provide general file storage for
+phones and laptops. The checked-in K3s configuration pins Immich and Nextcloud
+to `intelnuc01`, but the inventory diagram shows the USB connection at
+`worker01`. Verify the live host and mount before using this runbook.
+Phones use HTTPS through Traefik:
 `https://immich.app.home.nw` and `https://nextcloud.app.home.nw`. Both Applications
 are manually synced.
 
@@ -14,10 +18,14 @@ are manually synced.
 Databases and app config live on Longhorn; bulk files live on the USB disk
 through static local PVs. Each app owns its directory; do not point both at the
 same folder, and do not enable Nextcloud camera upload (Immich owns photos).
+Keep general SMB shares separate from these app-owned directories. See the
+[SMB guide](raw-export/README.md) for access and client tests.
 
 ## Prepare the disk (once, on the node)
 
-Verify the device with `lsblk` first; formatting destroys data.
+For a new, empty disk only: verify the device with `lsblk` first; formatting
+destroys data. If the provisioned USB disk already contains data, do not format
+it or repeat these preparation commands; verify its mount and directories.
 
 ```sh
 sudo mkfs.ext4 -L usbdata /dev/<device>1

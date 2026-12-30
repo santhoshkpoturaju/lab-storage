@@ -2,14 +2,21 @@
 
 ![Lab raw storage diagram](pics/raw-storage-specs.png)
 
-The following inventory is based on the captured [lsblk output](raw-specs/lsblk.output).
+The diagram shows the overall design, including planned components. Its USB
+connection points to `worker01`, while the checked-in Immich and Nextcloud
+volume settings use `intelnuc01`. Verify the live USB host and mount before
+following either; the diagram's hostnames and URLs are illustrative.
+
+The node disk inventory is based on the captured [lsblk output](raw-specs/lsblk.output);
+the USB HDD is separately reported and is not identified in that snapshot.
 Sizes are approximate; `lsblk` reports binary units (GiB and TiB).
 
 | Host | Device | Disk capacity | Existing allocations shown | Potential capacity for storage |
 | --- | --- | ---: | --- | ---: |
 | gpuserver01 | `/dev/nvme0n1` | 1.8 TiB | About 112 GiB in boot, log, root, and `/opt` partitions | Approximately 1.6-1.7 TiB outside the listed partitions |
-| intelnuc01 | `/dev/sda` | 931.5 GiB | This is currently assigned to other data drives but, can be formatted to setup the storage |
+| intelnuc01 | `/dev/sda` | 931.5 GiB | Snapshot shows 300 GiB for `/DATA` and 250 GiB for Longhorn | Verify current usage; see the [Longhorn runbook](raw-storage-configurations/longhorn-storage.md). |
 | worker01 | `/dev/nvme0n1` | 931.5 GiB | About 122 GiB in boot and root partitions | Approximately 810 GiB outside the listed partitions |
+| USB HDD | Device and host to verify | 1 TB nominal | Immich and SMB storage, as reported; Nextcloud is also configured to use the USB mount | Shared capacity; verify free space with `df`. See the [USB storage runbook](deployments/usb-storage.md). |
 
 
 These are capacity estimates, not verified usable space. Before provisioning,
@@ -33,6 +40,7 @@ The [deployments/](deployments) directory holds the GitOps definitions used to i
 | [deployments/argocd/e3-nextcloud-app.yaml](deployments/argocd/e3-nextcloud-app.yaml) | Argo CD `Application` `nextcloud` (namespace `nextcloud`). |
 | [deployments/nextcloud/](deployments/nextcloud) | Wrapper chart for the official Nextcloud chart `9.4.7` (documents and general files), plus its own Postgres and a USB-backed data volume. |
 | [deployments/usb-storage.md](deployments/usb-storage.md) | Runbook: USB disk preparation, secrets to create, and rollout for Immich and Nextcloud. |
+| [deployments/raw-export/](deployments/raw-export) | SMB share considerations and Windows and phone testing. |
 
 How the pieces connect:
 
@@ -47,25 +55,38 @@ Register the Application (after completing the prerequisites in the Longhorn REA
 kubectl apply -f deployments/argocd/e3-longhorn-app.yaml
 ```
 
-## Phone storage: Immich and Nextcloud
+## USB storage services
 
-Phones connect over HTTPS through Traefik, on the home network only (no remote access yet). Both apps run on K3s and share one USB disk on `intelnuc01`.
+The attached 1 TB USB HDD holds bulk files. Immich and SMB shares are reported
+as provisioned; their live settings and connectivity have not been verified
+from this repository. The checked-in K3s configuration also defines Nextcloud.
+Phones use the Immich app for automatic photo and video backups. SMB provides
+general file storage for phones and laptops; copying a file to a share is not
+necessarily automatic.
 
-| App | URL | Owns | Phone client |
-| --- | --- | --- | --- |
-| Immich | `https://immich.app.home.nw` | Photos and videos (`/mnt/usb/immich`) | Immich app, background upload |
-| Nextcloud | `https://nextcloud.app.home.nw` | Documents and other files (`/mnt/usb/nextcloud`) | Nextcloud app or WebDAV. Camera auto-upload stays off so photos are not stored twice. |
+| Service | Storage and access | Details |
+| --- | --- | --- |
+| Immich | Configured local PV: `/mnt/usb/immich`; phones connect through `https://immich.app.home.nw` | [Immich deployment](deployments/immich/); [USB runbook](deployments/usb-storage.md) |
+| SMB | USB-backed shares for general files; actual share names, paths, and host to verify | [SMB guide](deployments/raw-export/) |
+| Nextcloud | Configured local PV: `/mnt/usb/nextcloud`; `https://nextcloud.app.home.nw` | [Nextcloud deployment](deployments/nextcloud/); [USB runbook](deployments/usb-storage.md) |
+
+The intended path is phone -> Immich -> local PV -> Immich directory on the
+USB disk; SMB clients connect to separate USB-backed shares. The Immich and
+Nextcloud PVs are configured on `intelnuc01`; confirm the actual host given the
+diagram discrepancy. HTTPS goes through Traefik; SMB connects directly to
+the SMB server.
 
 - Bulk files sit on the USB disk through static local PVs, so the pods are pinned to the node with the disk. The databases (Postgres) and Nextcloud app config sit on Longhorn.
 - Originals are stored as plain files, so the disk can be read on another computer. Immich's albums, faces and search live in its database, so keep the DB dumps (`immich/backups`).
 - Credentials are pre-created Kubernetes Secrets referenced by name. No secret values are committed.
-- The USB disk is **not a backup**. A second-disk backup job is still to do.
-- For planned read-only access to Immich originals from file managers, see the
-  [SMB raw export guide](raw-export/README.md).
+- Keep independent copies of USB data and the Immich database. A second-disk backup job is still to do.
+- Keep general-file shares separate from application-owned directories. If
+  exposing Immich originals over SMB, make that share read-only; see the
+  [SMB guide](deployments/raw-export/README.md).
 
 Rollout order, details in the [USB storage runbook](deployments/usb-storage.md):
 
-1. Format and mount the USB disk at `/mnt/usb` and create the `immich` and `nextcloud` directories.
+1. Verify the existing USB disk is mounted at `/mnt/usb` and the required directories exist. Do not format a disk containing data.
 2. Create the namespaces and Secrets.
 3. Add DNS A records for both hostnames, and make sure phones trust the Traefik certificate.
 4. Register the Applications, then review and manually sync each one in Argo CD:

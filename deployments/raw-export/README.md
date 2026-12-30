@@ -1,13 +1,20 @@
-# Read-only Immich access over SMB
+# USB storage access over SMB
 
-This is a plan for exposing Immich originals to Windows and phone file managers.
-It does not deploy or configure SMB. SMB is sufficient; NFS is not needed for
-these clients.
+SMB shares are reported as provisioned on the 1 TB USB storage for general
+files from phones and laptops. Confirm the live server, share names, paths,
+permissions, and connectivity; this guide does not deploy or verify them.
+SMB is sufficient for these clients; NFS is not needed.
+
+Use a separate writable share for general files, not an Immich or Nextcloud
+data directory. If exposing Immich originals, use a separate **read-only**
+share. Copying files to the USB disk is not an independent backup if it is
+the only remaining copy.
 
 ## Before configuring a share
 
-- Run Samba on `intelnuc01`, where the USB disk is mounted. A host-level Samba
-  service is one option; this is separate from the K3s applications and Traefik.
+- Confirm which host runs SMB and holds the USB disk. The checked-in PVs use
+  `intelnuc01`, but the inventory diagram points to `worker01`. A host-level
+  Samba service is one option; it is separate from K3s and Traefik.
 - Confirm that `/mnt/usb` is the USB mount, not a directory on the node's root
   filesystem: `findmnt -M /mnt/usb`. Stop if it does not show the expected disk.
 - Inspect `/mnt/usb/immich` and identify the actual originals directory.
@@ -17,8 +24,8 @@ these clients.
 - Share only the intended originals directory, not all of `/mnt/usb/immich`:
   the latter can also contain thumbnails and database backups. A filesystem
   share exposes all users' files under its path, regardless of Immich accounts.
-- Use a dedicated authenticated SMB account and **read-only** access. Its Linux
-  account needs permission to traverse parent directories and read the chosen
+- For the originals share, use a dedicated authenticated SMB account and
+  **read-only** access. Its Linux account needs permission to traverse parent directories and read the chosen
   files, including future uploads. Review existing ownership and ACLs; do not
   change Immich's ownership or grant broad write access to make SMB work.
 - Limit TCP port 445 to the trusted home network or VPN. Do not expose SMB to
@@ -27,8 +34,8 @@ these clients.
 
 ## Samba configuration outline
 
-After installing Samba using the node's distribution instructions, create or
-select the dedicated Linux account and set a Samba password with
+For a new Samba setup, install it using the node's distribution instructions.
+Create or select the dedicated Linux account and set a Samba password with
 `sudo smbpasswd -a <account>`. Keep the password out of the repository. Review
 the existing Samba configuration before adding a share such as:
 
@@ -49,8 +56,10 @@ mounted before the share is used, including after a reboot.
 
 ## Test from clients
 
-Connect each device to the trusted network. Use the node's LAN IP address if
-its hostname does not resolve; these examples assume `intelnuc01` resolves.
+If an originals share has been configured, connect each device to the trusted
+network and test it below. Substitute the actual SMB host and share name;
+`intelnuc01` and `immich-originals` are examples. Use the node's LAN IP address
+if its hostname does not resolve.
 
 1. **Windows:** In File Explorer, open `\\intelnuc01\immich-originals`.
    Sign in with the SMB account, browse to a known original, and open or copy
@@ -65,6 +74,11 @@ its hostname does not resolve; these examples assume `intelnuc01` resolves.
    share. The server should deny it. If creation succeeds, remove only that
    test file and fix the share configuration before using it. Do not test by
    deleting or modifying an Immich original.
+
+For the separate writable general-files share, connect using its actual name,
+copy a disposable test file to it, read it back, and delete that test file.
+Repeat on each intended client, and verify that Immich and Nextcloud data are
+not reachable through a writable share.
 
 If access fails, check the mount, node name/IP, TCP 445 firewall rules, Samba
 service and logs, credentials, and filesystem read/traverse permissions. A
